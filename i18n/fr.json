@@ -6,7 +6,7 @@
 	},
 	"saferhtmltag-desc": "SaferHTMLTag est une extension empêchant des utilisateurs non autorisés à modifier des pages ou la balise <html> est définie quand l'html brut est activé ($wgRawHtml).",
 	"saferhtmltag-html-detected-in-edit-page": "Une balise HTML a été détectée sur cette page. Pour des raisons de sécurité, seul les utilisateurs autorisés peuvent en modifier le contenu. Si vous désirez modifier cette page, <span class=\"plainlinks\">[{{fullurl:Special:ListUsers|group=sysop}} contactez un administrateur]</span>.",
-	"right-edit-html": "Modifier les pages contenant des balises <code><nowiki><html></nowiki></code> (HTML brut)",
-	"action-edit-html": "modifier les pages contenant des balises <code><nowiki><html></nowiki></code>",
-	"grant-edithtml": "Modifier les pages contenant du HTML brut (balises <code><nowiki><html></nowiki></code>)"
+	"right-edit-html": "Modifier les pages contenant du HTML brut (balises html)",
+	"action-edit-html": "modifier les pages contenant du HTML brut (balises html)",
+	"grant-edithtml": "Modifier les pages contenant du HTML brut (balises html)"
 }
