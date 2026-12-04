@@ -1,6 +1,6 @@
 {
 	"name": "SaferHTMLTag",
-	"version": "0.4",
+	"version": "0.5",
 	"author": [
 		"[https://www.mediawiki.org/wiki/User:Tinss Antoine Mercier-Linteau]"
 	],
@@ -28,6 +28,22 @@
 		"SaferHTMLTag": [
 			"i18n"
 		]
+	},
+	"AvailableRights": [
+		"edit-html"
+	],
+	"GrantPermissions": {
+		"edithtml": {
+			"edit": true,
+			"minoredit": true,
+			"edit-html": true
+		}
+	},
+	"GrantPermissionGroups": {
+		"edithtml": "administration"
+	},
+	"GrantRiskGroups": {
+		"edithtml": "security"
 	},
 	"manifest_version": 2
 }

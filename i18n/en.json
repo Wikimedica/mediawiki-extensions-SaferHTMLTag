@@ -5,5 +5,8 @@
 		]
 	},
 	"saferhtmltag-desc": "SaferHTMLTag is an extension that prevents unauthorized users from editing pages where the <html> tag is defined when raw html ($wgRawHtml) is enabled.",
-	"saferhtmltag-html-detected-in-edit-page": "An HTML tag has been detected in this page. For security reasons, only authorized users will be able to modify its content. If you wish to have this page modified, <span class=\"plainlinks\">[{{fullurl:Special:ListUsers|group=sysop}} contact an administrator]</span>."
+	"saferhtmltag-html-detected-in-edit-page": "An HTML tag has been detected in this page. For security reasons, only authorized users will be able to modify its content. If you wish to have this page modified, <span class=\"plainlinks\">[{{fullurl:Special:ListUsers|group=sysop}} contact an administrator]</span>.",
+	"right-edit-html": "Edit pages containing <code><nowiki><html></nowiki></code> tags (raw HTML)",
+	"action-edit-html": "edit pages containing <code><nowiki><html></nowiki></code> tags",
+	"grant-edithtml": "Edit pages containing raw HTML (<code><nowiki><html></nowiki></code> tags)"
 }
