@@ -8,5 +8,8 @@
 	"saferhtmltag-html-detected-in-edit-page": "Une balise HTML a été détectée sur cette page. Pour des raisons de sécurité, seul les utilisateurs autorisés peuvent en modifier le contenu. Si vous désirez modifier cette page, <span class=\"plainlinks\">[{{fullurl:Special:ListUsers|group=sysop}} contactez un administrateur]</span>.",
 	"right-edit-html": "Modifier les pages contenant du HTML brut (balises html)",
 	"action-edit-html": "modifier les pages contenant du HTML brut (balises html)",
-	"grant-edithtml": "Modifier les pages contenant du HTML brut (balises html)"
+	"grant-edithtml": "Modifier les pages contenant du HTML brut (balises html)",
+	"saferhtmltag-unsigned": "HTML brut non affiché : il n’a pas été validé par un utilisateur autorisé à modifier le HTML brut.",
+	"saferhtmltag-unsigned-category": "Pages avec du HTML brut non validé",
+	"saferhtmltag-unsigned-category-desc": "La page contient une balise html sans signature valide : son HTML brut n’est pas affiché. Un utilisateur autorisé à modifier le HTML brut doit enregistrer la page de nouveau (ou exécuter maintenance/signHtmlTags.php)."
 }
