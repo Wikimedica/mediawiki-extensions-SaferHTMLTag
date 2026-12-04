@@ -34,10 +34,170 @@ class SaferHTMLTag {
 
 	const PERMISSION = 'edit-html';
 
+	/** Name of the attribute holding a tag's signature. */
+	const SIGNATURE_ATTRIBUTE = 'sig';
+
 	/**
 	 * Stores page content between events.
 	 * */
 	private static $_data = [];
+
+	/**
+	 * Replaces the core html tag hook with one that only outputs raw HTML
+	 * signed by an authorized user (see signText()).
+	 *
+	 * The save-time checks below cannot catch every obfuscated way of
+	 * producing the html tag (parser functions can build it from anything,
+	 * including the current time), so the decision is taken at render time:
+	 * whatever way the tag is reached, its content must carry a signature
+	 * only the server can compute, added when an authorized user saved it.
+	 *
+	 * @param Parser $parser
+	 * @return void
+	 */
+	public static function onParserFirstCallInit( $parser ) {
+		global $wgRawHtml;
+
+		if ( $wgRawHtml ) { // Core only registers the html tag in that case.
+			$parser->setHook( 'html', [ __CLASS__, 'renderHtmlTag' ] );
+		}
+	}
+
+	/**
+	 * The html tag hook: outputs raw HTML only when its signature matches.
+	 *
+	 * @param ?string $content
+	 * @param array $attributes
+	 * @param Parser $parser
+	 * @param \MediaWiki\Parser\PPFrame $frame
+	 * @return string|array
+	 */
+	public static function renderHtmlTag( ?string $content, array $attributes, $parser, $frame ) {
+		// The page the tag is written in: a template's own title when it
+		// comes from a template, so templates keep working where they are used.
+		$title = $frame->getTitle() ?? $parser->getTitle();
+
+		if ( self::verifySignature( $title, $content ?? '', $attributes[self::SIGNATURE_ATTRIBUTE] ?? '' ) ) {
+			return \MediaWiki\Parser\CoreTagHooks::html( $content, $attributes, $parser );
+		}
+
+		$parser->addTrackingCategory( 'saferhtmltag-unsigned-category' );
+
+		if ( !\MediaWiki\MediaWikiServices::getInstance()->getMainConfig()->get( 'SaferHTMLTagEnforceSignatures' ) ) {
+			return \MediaWiki\Parser\CoreTagHooks::html( $content, $attributes, $parser ); // Transition mode.
+		}
+
+		return \MediaWiki\Html\Html::rawElement(
+			'span',
+			[ 'class' => 'error' ],
+			$parser->msg( 'saferhtmltag-unsigned' )->escaped()
+		);
+	}
+
+	/**
+	 * Signs the html tags of a page being saved by an authorized user.
+	 *
+	 * @param Parser $parser
+	 * @param string &$text the text after the pre-save transform
+	 * @return void
+	 */
+	public static function onParserPreSaveTransformComplete( $parser, &$text ) {
+		global $wgRawHtml;
+
+		if ( !$wgRawHtml || !self::checkUserPermissions( $parser->getUserIdentity() ) ) {
+			return;
+		}
+
+		$page = $parser->getPage();
+		if ( !$page ) {
+			return;
+		}
+
+		$text = self::signText( $text, Title::newFromPageReference( $page ) );
+	}
+
+	/**
+	 * Adds (or refreshes) the signature of every literal html tag in a text.
+	 * Tags inside comments, nowiki and pre are left alone: they do not
+	 * output anything.
+	 *
+	 * @param string $text wikitext
+	 * @param Title $title the page the text belongs to
+	 * @return string the text with its html tags signed
+	 */
+	public static function signText( string $text, Title $title ): string {
+		$stripped = Parser::extractTagsAndParams( [ 'html', 'nowiki', 'pre' ], $text, $matches );
+
+		$replacements = [];
+		foreach ( $matches as $marker => [ $element, $content, $attributes, $tag ] ) {
+			if ( strtolower( $element ) !== 'html' ) {
+				$replacements[$marker] = $tag; // Put back as it was.
+				continue;
+			}
+
+			// The opening tag, as written. Attribute values cannot contain ">"
+			// (see the regex of extractTagsAndParams()).
+			$opening = substr( $tag, 0, strpos( $tag, '>' ) + 1 );
+			$selfClosing = substr( $opening, -2 ) === '/>';
+
+			unset( $attributes[self::SIGNATURE_ATTRIBUTE] );
+			$attributes[self::SIGNATURE_ATTRIBUTE] = self::computeSignature( $title, $content ?? '' );
+
+			$replacements[$marker] = '<' . $element . \MediaWiki\Html\Html::expandAttributes( $attributes ) .
+				( $selfClosing ? ' />' : '>' ) . substr( $tag, strlen( $opening ) );
+		}
+
+		return strtr( $stripped, $replacements );
+	}
+
+	/**
+	 * Whether a text has html tags whose signature is missing or wrong.
+	 *
+	 * @param string $text wikitext
+	 * @param Title $title the page the text belongs to
+	 * @return bool
+	 */
+	public static function hasUnsignedTags( string $text, Title $title ): bool {
+		return self::signText( $text, $title ) !== $text;
+	}
+
+	/**
+	 * The signature of an html tag's content, bound to the page it is
+	 * written in so that it cannot be copied to another page.
+	 *
+	 * @param Title $title
+	 * @param string $content
+	 * @return string
+	 */
+	private static function computeSignature( Title $title, string $content ): string {
+		global $wgSecretKey;
+
+		if ( !$wgSecretKey ) {
+			throw new \RuntimeException( 'SaferHTMLTag needs $wgSecretKey to sign html tags.' );
+		}
+
+		// A key of its own, so that this HMAC cannot be confused with other uses of $wgSecretKey.
+		$key = hash_hmac( 'sha256', 'SaferHTMLTag html tag signature', $wgSecretKey, true );
+		$mac = hash_hmac( 'sha256', $title->getPrefixedDBkey() . "\n" . $content, $key, true );
+
+		return rtrim( strtr( base64_encode( $mac ), '+/', '-_' ), '=' );
+	}
+
+	/**
+	 * @param Title $title
+	 * @param string $content
+	 * @param mixed $signature
+	 * @return bool
+	 */
+	private static function verifySignature( Title $title, string $content, $signature ): bool {
+		global $wgSecretKey;
+
+		if ( !$wgSecretKey || !is_string( $signature ) || $signature === '' ) {
+			return false;
+		}
+
+		return hash_equals( self::computeSignature( $title, $content ), $signature );
+	}
 
 	/**
 	 * Event called just before the preview and edit form are rendered.
@@ -347,16 +507,12 @@ class SaferHTMLTag {
 		}
 
 		// The tag parser function can also be used to output HTML.
-		// TODO: replace with a regex.
-		if(strpos($content, '#tag:') !== false){
-			$content = str_replace(' ', '', $content); // Remove all spaces.
-
-			if(strpos($content, '{{#tag:html') !== false) {
-				return true; // The HTML tag has been detected.
-			}
+		if ( preg_match( '/\{\{\s*#tag\s*:\s*html\b/i', $content ) ) {
+			return true;
 		}
 
-		return strpos($content, '<html>') !== false;
+		// Tag names are case insensitive, and signed tags have attributes.
+		return preg_match( '/<html(\s|\/?>)/i', $content ) === 1;
 	}
 
 	/**
@@ -365,7 +521,7 @@ class SaferHTMLTag {
 	 * @return bool true if the user is allowed.
 	 * */
 	public static function checkUserPermissions($user) {
-	    return !$user->isAnon() &&
+	    return $user && $user->isRegistered() &&
 	       \MediaWiki\MediaWikiServices::getInstance()->getPermissionManager()->userHasRight($user, self::PERMISSION);
 	}
 

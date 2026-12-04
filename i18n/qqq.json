@@ -9,5 +9,8 @@
 	"saferhtmltag-denied-edit": "The user has been denied the edit he just made for not having the permission to work with pages including html tags.",
 	"right-edit-html": "{{doc-right|edit-html}}\nRight to edit pages containing raw HTML tags when $wgRawHtml is enabled.",
 	"action-edit-html": "{{doc-action|edit-html}}",
-	"grant-edithtml": "{{doc-grant|Edit pages containing raw HTML}}\nGrant giving bot passwords and OAuth consumers the edit-html right."
+	"grant-edithtml": "{{doc-grant|Edit pages containing raw HTML}}\nGrant giving bot passwords and OAuth consumers the edit-html right.",
+	"saferhtmltag-unsigned": "Error shown in place of the raw HTML of an html tag whose signature is missing or invalid.",
+	"saferhtmltag-unsigned-category": "Name of the tracking category of pages with unsigned html tags.",
+	"saferhtmltag-unsigned-category-desc": "Description of the tracking category {{msg-mw|saferhtmltag-unsigned-category}} on Special:TrackingCategories."
 }

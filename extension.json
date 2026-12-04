@@ -1,6 +1,6 @@
 {
 	"name": "SaferHTMLTag",
-	"version": "0.5",
+	"version": "0.6",
 	"author": [
 		"[https://www.mediawiki.org/wiki/User:Tinss Antoine Mercier-Linteau]"
 	],
@@ -22,8 +22,19 @@
 		"EditPage::showEditForm:initial": "MediaWiki\\Extension\\SaferHTMLTag\\SaferHTMLTag::onEditPage_showEditForm_initial",
 		"TitleGetEditNotices": "MediaWiki\\Extension\\SaferHTMLTag\\SaferHTMLTag::onTitleGetEditNotices",
 		"getUserPermissionsErrors": "MediaWiki\\Extension\\SaferHTMLTag\\SaferHTMLTag::ongetUserPermissionsErrors",
-		"MultiContentSave": "MediaWiki\\Extension\\SaferHTMLTag\\SaferHTMLTag::onMultiContentSave"
+		"MultiContentSave": "MediaWiki\\Extension\\SaferHTMLTag\\SaferHTMLTag::onMultiContentSave",
+		"ParserFirstCallInit": "MediaWiki\\Extension\\SaferHTMLTag\\SaferHTMLTag::onParserFirstCallInit",
+		"ParserPreSaveTransformComplete": "MediaWiki\\Extension\\SaferHTMLTag\\SaferHTMLTag::onParserPreSaveTransformComplete"
 	},
+	"config": {
+		"SaferHTMLTagEnforceSignatures": {
+			"value": true,
+			"description": "Whether an html tag without a valid signature is refused at render time (true) or still output, only adding the page to the tracking category (false, for the transition while existing pages get signed)."
+		}
+	},
+	"TrackingCategories": [
+		"saferhtmltag-unsigned-category"
+	],
 	"MessagesDirs": {
 		"SaferHTMLTag": [
 			"i18n"
